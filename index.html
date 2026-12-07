@@ -43,10 +43,7 @@ button{font-family:inherit}
 
 /* шапка */
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:41;background:var(--paper)}
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;transition:transform .25s ease-out;will-change:transform;}
-.top.hide{transform:translateY(calc(-100% - 12px))}
-@media (prefers-reduced-motion:reduce){.top{transition:none}}
-.top{background:var(--paper);border-bottom:1.5px solid var(--wine)}
+.top{position:relative;z-index:40;background:var(--paper);border-bottom:1.5px solid var(--wine)}
 .top-in{display:flex;align-items:center;justify-content:space-between;height:52px;gap:12px}
 .top a{color:var(--wine);text-decoration:none;font:600 14px var(--f-ui)}
 .top nav{display:flex;gap:18px}
@@ -1094,11 +1091,6 @@ document.addEventListener("click",e=>{ if(e.target.closest("[data-nextvar]")||e.
 
 renderTools();fromHash();renderAll();
 
-(function(){const h=document.querySelector(".top");if(!h)return;let y=scrollY,tk=false;
-addEventListener("scroll",()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{const ny=scrollY,d=ny-y;
-if(ny<80||document.body.classList.contains("hasfull"))h.classList.remove("hide");
-else if(d>6)h.classList.add("hide");else if(d<-6)h.classList.remove("hide");
-if(Math.abs(d)>6)y=ny;tk=false;});},{passive:true});})();
 </script>
 
 </body>
