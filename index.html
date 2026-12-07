@@ -364,6 +364,17 @@ body.noscroll .qv-back{display:none}
 .mod .ico svg text{fill:currentColor!important}
 .mod[aria-pressed=true] .ico{color:var(--cy)}
 
+.clr{display:flex;align-items:center;font:400 14px var(--f-ui)}
+.clr button{background:none;border:0;padding:8px 6px;min-height:40px;font:inherit;color:inherit;cursor:pointer;opacity:.85}
+.clr button:hover{opacity:1;text-decoration:underline}
+.clr-btn{white-space:nowrap}
+.clr-ask{display:flex;align-items:center;gap:2px;white-space:nowrap}
+.clr-ask[hidden]{display:none}
+#clrYes{color:#ff9b8a;opacity:1;font-weight:600}
+.top .clr{color:var(--chalk2,var(--wine))}
+.clr.asking .clr-btn{display:none}
+@media (max-width:640px){.clr-all{display:none}.clr button{padding:8px 4px}.clr-ask{position:absolute;right:12px;top:100%;margin-top:14px;background:var(--board2,#22382c);padding:6px 10px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.3);white-space:normal;z-index:50}.clr{font-size:13px}.top-in{position:relative}}
+
 /* ===== общий сброс декора прежнего дизайна ===== */
 .torn,.task .ktag,.paper .clip{display:none!important}
 h1,h2,h3{text-transform:none;letter-spacing:-.01em}
@@ -537,7 +548,7 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
   <div class="wrap top-in">
     <nav><a href="#themes">темы</a><a href="#work">решать</a></nav>
     <a class="brand" href="#themes">Задачник ОГЭ</a>
-    <div class="top-r"><div class="prog">решено <b id="total">0/175</b></div><button class="btn sm send-open" type="button" data-send>отправить решения</button></div>
+    <div class="top-r"><span class="clr" id="clr"><button class="clr-btn" type="button" id="clrAll">очистить<span class="clr-all"> всё</span></button><span class="clr-ask" hidden>Стереть все ответы и пометки? <button type="button" id="clrYes">стереть</button><button type="button" id="clrNo">отмена</button></span></span><div class="prog">решено <b id="total">0/175</b></div><button class="btn sm send-open" type="button" data-send>отправить решения</button></div>
   </div>
 </header>
 
@@ -1091,6 +1102,13 @@ document.addEventListener("click",e=>{ if(e.target.closest("[data-nextvar]")||e.
 
 renderTools();fromHash();renderAll();
 
+
+(function(){const box=$("#clr");if(!box)return;const ask=box.querySelector(".clr-ask");let t;
+const close=()=>{ask.hidden=true;box.classList.remove("asking");clearTimeout(t);};
+$("#clrAll").onclick=()=>{ask.hidden=false;box.classList.add("asking");$("#clrNo").focus();t=setTimeout(close,8000);};
+$("#clrNo").onclick=close;
+$("#clrYes").onclick=()=>{close();S.v={};save();renderAll();if(typeof updTotal==="function")updTotal();scrollTo({top:0});};
+})();
 </script>
 
 </body>
