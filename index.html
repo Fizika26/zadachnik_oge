@@ -542,6 +542,47 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 .qv{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 .solve.full{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 @media (max-width:640px){.cbox{justify-content:flex-start}.qv-btn{bottom:calc(68px + env(safe-area-inset-bottom,0px))}}
+
+/* ---------- планшет ---------- */
+@media (max-width:420px){.top-in{gap:6px}.clr button{padding:8px 3px}}
+html{-webkit-tap-highlight-color:transparent}
+button,.key,.mod,a,label{touch-action:manipulation}
+.inmode{display:none}
+body.touchdev .inmode{display:flex}
+@media (any-pointer:coarse){
+  .surf,.paper,.task,.padbox,.cbox,.qv-body,.w-head,.solve{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .task input,.task textarea{-webkit-user-select:text;user-select:text}
+  .surf img{-webkit-touch-callout:none;pointer-events:none}
+  .padbox{height:max(340px,46vh)}
+}
+/* режим стилуса: стилус пишет везде сразу, пальцем листаем */
+body.penmode #drawToggle{display:none}
+body.penmode .surf canvas{pointer-events:auto;cursor:crosshair}
+body.penmode .surf canvas,body.penmode .padbox canvas,body.penmode .qv canvas{touch-action:pan-x pan-y pinch-zoom}
+body.penmode .qv-hint{display:none}
+/* пенал на планшете в книжной ориентации */
+@media (max-width:1100px){
+  .cbox{gap:10px!important;padding-left:10px!important;padding-right:10px!important;justify-content:center}
+  .cbox .lbl{display:none}
+  .cbox .size input{width:90px}
+}
+@media (max-width:760px){.cbox{justify-content:flex-start!important;overflow-x:auto}}
+.cbox .inmode button{min-height:36px;padding:6px 12px}
+.cbox .inmode .lbl{display:inline!important}
+/* планшет горизонтально: условие слева, задания справа */
+@media (min-width:900px) and (orientation:landscape) and (any-pointer:coarse){
+  .lesson{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:start}
+  .lesson>.torn{display:none}
+  .lesson>.work{position:sticky;top:0;max-height:100vh;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain;
+    padding-block:22px calc(84px + env(safe-area-inset-bottom,0px))}
+  .lesson>.tasks-sec{padding-block:22px 90px;min-width:0}
+  .lesson .wrap.narrow{max-width:none;padding-left:14px;padding-right:14px}
+  .lesson>.work .wrap{padding-right:6px}
+  .lesson .w-head h2{font-size:44px!important}
+  .lesson .w-head{gap:10px;flex-wrap:wrap}
+  .qv-btn,.qv-back{display:none!important}
+  .padbox{height:max(320px,52vh)}
+}
 </style>
 
 <header class="top">
@@ -560,6 +601,7 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
   </div>
 </section>
 
+<div class="lesson" id="lesson">
 <section class="work" id="work">
   <div class="wrap narrow">
     <div class="w-head">
@@ -578,6 +620,7 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 <section class="tasks-sec">
   <div class="wrap narrow"><div class="tasks" id="tasks"></div></div>
 </section>
+</div>
 
 <button class="qv-btn" id="qvBtn" type="button" hidden aria-label="Открыть условие с рисунком">
   <span class="qv-thumb" id="qvThumb" aria-hidden="true"></span><span class="qv-lbl">Условие</span></button>
@@ -614,6 +657,7 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 </div>
 
 <div class="cbox" id="cbox" role="toolbar" aria-label="Пенал">
+  <div class="seg inmode" id="inmode" role="group" aria-label="Чем пишу"><button type="button" data-in="pen" aria-pressed="false">✎<span class="lbl"> стилус</span></button><button type="button" data-in="finger" aria-pressed="false">☝<span class="lbl"> палец</span></button></div>
   <button class="drawbtn" type="button" id="drawToggle" aria-pressed="false">✎<span class="lbl"> рисовать на листах</span></button>
   <div class="pencils" id="pencils" role="group" aria-label="Цвет карандаша"></div>
   <button class="eraser" type="button" id="eraser" aria-pressed="false" aria-label="Ластик" title="Ластик">
@@ -807,14 +851,42 @@ function draw(cv,key){
   const base=Math.max(1.4,w*.0026);(vs(cur.n).ink[key]||[]).forEach(s=>paint(g,s,s.p.map(q=>[q[0]*w,q[1]*w]),base));
 }
 const undoStack=[];
+/* ---------- стилус / палец / ладонь ---------- */
+const INK={pid:null,cur:null};
+const TOUCHDEV=matchMedia("(any-pointer:coarse)").matches||navigator.maxTouchPoints>0;
+function inMode(){return S.input||"auto";}
+function penMode(){return inMode()==="pen";}
+function setInMode(m){S.input=m;save();renderInMode();}
+function renderInMode(){const m=inMode();document.body.classList.toggle("penmode",m==="pen");
+  document.body.classList.toggle("touchdev",TOUCHDEV);
+  document.querySelectorAll("#inmode [data-in]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.in===m||(m==="auto"&&b.dataset.in==="finger")));}
+/* Можно ли начинать штрих этим касанием */
+function inkAccept(e){
+  if(e.pointerType==="pen"){
+    if(inMode()==="auto"){setInMode("pen");}
+    /* ладонь легла раньше стилуса — убираем её штрих */
+    if(INK.cur&&INK.cur.type==="touch")inkDrop();
+    return e.button<=0;}
+  if(e.pointerType==="touch"){
+    if(penMode())return false;           /* в режиме стилуса палец и ладонь не пишут, а листают */
+    if(!e.isPrimary){if(INK.cur&&INK.cur.type==="touch")inkDrop();return false;} /* второй палец — это жест, не рисунок */
+    return true;}
+  return e.button===0;}
+function inkBegin(e,cv,key,s,reset){INK.pid=e.pointerId;INK.cur={type:e.pointerType,cv,key,s,reset};}
+function inkDrop(){const c=INK.cur;if(!c)return;const a=vs(cur.n).ink[c.key];if(a){const i=a.lastIndexOf(c.s);if(i>=0)a.splice(i,1);}
+  c.reset();INK.cur=null;INK.pid=null;draw(c.cv,c.key);}
+/* Стилус в Safari иначе прокручивает страницу */
+function inkGuard(cv){const stop=e=>{for(const t of e.changedTouches){if(t.touchType==="stylus"){e.preventDefault();return;}}};
+  cv.addEventListener("touchstart",stop,{passive:false});cv.addEventListener("touchmove",stop,{passive:false});}
+document.addEventListener("selectstart",e=>{if(INK.cur)e.preventDefault();});
 function bind(cv,key){
   let s=null;
   const pt=e=>{const r=cv.getBoundingClientRect();return [+((e.clientX-r.left)/r.width).toFixed(4),+((e.clientY-r.top)/r.width).toFixed(4)];};
-  cv.addEventListener("pointerdown",e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);
+  inkGuard(cv);cv.addEventListener("pointerdown",e=>{if(!inkAccept(e))return;if(s)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(_){}
     s=S.pen.eraser?{t:"erase",w:S.pen.esize,p:[pt(e)]}:{c:S.pen.c,t:S.pen.t,w:S.pen.size,sd:Math.floor(Math.random()*1e9),p:[pt(e)]};
-    strokes(key).push(s);undoStack.push({n:cur.n,key});draw(cv,key);});
-  cv.addEventListener("pointermove",e=>{if(!s)return;(e.getCoalescedEvents?e.getCoalescedEvents():[e]).forEach(p=>s.p.push(pt(p)));draw(cv,key);});
-  const end=()=>{if(s){s=null;save();}};cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
+    strokes(key).push(s);undoStack.push({n:cur.n,key});inkBegin(e,cv,key,s,()=>{s=null;});draw(cv,key);});
+  cv.addEventListener("pointermove",e=>{if(!s||e.pointerId!==INK.pid)return;(e.getCoalescedEvents?e.getCoalescedEvents():[e]).forEach(p=>s.p.push(pt(p)));draw(cv,key);});
+  const end=e=>{if(s&&e.pointerId===INK.pid){s=null;INK.cur=null;save();}};cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
   if("ResizeObserver" in window){let last="";new ResizeObserver(()=>{const z=cv.clientWidth+"x"+cv.clientHeight;if(z!==last){last=z;draw(cv,key);}}).observe(cv);}
   cv.parentElement.querySelectorAll("img").forEach(im=>{if(!im.complete)im.addEventListener("load",()=>draw(cv,key));});
   draw(cv,key);
@@ -836,6 +908,8 @@ $("#cbox").addEventListener("click",e=>{
   const p=e.target.closest("button[data-pt]");if(p){S.pen.t=p.dataset.pt;S.pen.eraser=false;save();renderTools();return;}
   if(e.target.closest("#eraser")){S.pen.eraser=!S.pen.eraser;save();renderTools();return;}
 });
+$("#inmode").addEventListener("click",e=>{const b=e.target.closest("[data-in]");if(b)setInMode(b.dataset.in);});
+renderInMode();
 $("#size").addEventListener("input",e=>{const v=+e.target.value;if(S.pen.eraser)S.pen.esize=v;else S.pen.size=v;save();renderTools();});
 $("#drawToggle").addEventListener("click",()=>{const on=!document.body.classList.contains("drawing");document.body.classList.toggle("drawing",on);
   $("#drawToggle").setAttribute("aria-pressed",on);$("#drawToggle").innerHTML=on?"✓<span class=\"lbl\"> рисую на листах</span>":"✎<span class=\"lbl\"> рисовать на листах</span>";});
@@ -869,13 +943,13 @@ function advance(){renderWork();renderThemes();const el=document.querySelector("
 function setFull(sv,on){sv.classList.toggle("full",on);document.body.classList.toggle("noscroll",on);sv.closest(".task").classList.toggle("hasfull",on);$("#tasks").classList.toggle("hasfull",on);
   sv.querySelector("[data-full]").textContent=on?"↙ свернуть":"⤢ во весь экран";requestAnimationFrame(()=>redrawKey(sv.querySelector(".padbox").dataset.key));}
 $("#mods").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;const t=THEMES.find(x=>x.id===b.dataset.t);cur={t:t.id,n:t.v[0]};setHash();renderAll();
-  window.scrollTo({top:$("#work").getBoundingClientRect().top+scrollY-60,behavior:"smooth"});});
+  window.scrollTo({top:$("#lesson").getBoundingClientRect().top+scrollY-60,behavior:"smooth"});});
 $("#keys").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(!b)return;cur.n=+b.dataset.n;setHash();renderWork();});
 $("#showAll").addEventListener("change",e=>{S.all=e.target.checked;save();renderWork();});
 $("#tasks").addEventListener("click",e=>{
   const n=cur.n,st=vs(n);
   if(e.target.closest("[data-nextvar]")){const all=[];THEMES.forEach(t=>t.v.forEach(v=>all.push([t.id,v])));const i=all.findIndex(x=>x[0]===cur.t&&x[1]===n);const nx=all[(i+1)%all.length];
-    cur={t:nx[0],n:nx[1]};setHash();renderAll();window.scrollTo({top:$("#work").getBoundingClientRect().top+scrollY-60,behavior:"smooth"});return;}
+    cur={t:nx[0],n:nx[1]};setHash();renderAll();window.scrollTo({top:$("#lesson").getBoundingClientRect().top+scrollY-60,behavior:"smooth"});return;}
   if(e.target.closest("[data-restart]")){st.a={};st.res={};st.shown={};st.done={};save();advance();return;}
   const task=e.target.closest(".task");if(!task)return;const k=+task.dataset.k;
   if(task.classList.contains("compact")){task.classList.remove("compact");task.classList.add("opened");task.querySelectorAll("canvas").forEach(cv=>draw(cv,cv.parentElement.dataset.key));return;}
@@ -1055,11 +1129,11 @@ function openQV(){
 function bindQV(cv){ /* тот же набор штрихов, что у условия на странице */
   cv.dataset.b=1;
   let s=null;const pt=e=>{const r=cv.getBoundingClientRect();return [+((e.clientX-r.left)/r.width).toFixed(4),+((e.clientY-r.top)/r.width).toFixed(4)];};
-  cv.addEventListener("pointerdown",e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);
+  inkGuard(cv);cv.addEventListener("pointerdown",e=>{if(!inkAccept(e))return;if(s)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(_){}
     s=S.pen.eraser?{t:"erase",w:S.pen.esize,p:[pt(e)]}:{c:S.pen.c,t:S.pen.t,w:S.pen.size,sd:Math.floor(Math.random()*1e9),p:[pt(e)]};
-    strokes("intro").push(s);undoStack.push({n:cur.n,key:"intro"});draw(cv,"intro");});
-  cv.addEventListener("pointermove",e=>{if(!s)return;(e.getCoalescedEvents?e.getCoalescedEvents():[e]).forEach(p=>s.p.push(pt(p)));draw(cv,"intro");});
-  const end=()=>{if(s){s=null;save();}};cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
+    strokes("intro").push(s);undoStack.push({n:cur.n,key:"intro"});inkBegin(e,cv,"intro",s,()=>{s=null;});draw(cv,"intro");});
+  cv.addEventListener("pointermove",e=>{if(!s||e.pointerId!==INK.pid)return;(e.getCoalescedEvents?e.getCoalescedEvents():[e]).forEach(p=>s.p.push(pt(p)));draw(cv,"intro");});
+  const end=e=>{if(s&&e.pointerId===INK.pid){s=null;INK.cur=null;save();}};cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
   cv.parentElement.querySelectorAll("img").forEach(im=>{if(!im.complete)im.addEventListener("load",()=>draw(cv,"intro"));});
 }
 function closeQV(){$("#qv").hidden=true;document.body.classList.remove("noscroll");$("#qvWrap").innerHTML="";redrawKey("intro");}
