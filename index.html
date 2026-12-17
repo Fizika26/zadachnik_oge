@@ -583,6 +583,8 @@ body.penmode .qv-hint{display:none}
   .qv-btn,.qv-back{display:none!important}
   .padbox{height:max(320px,52vh)}
 }
+
+#ptypes.ems button[aria-pressed="true"]{background:#f6d2da!important;color:#7a2236!important}
 </style>
 
 <header class="top">
@@ -830,6 +832,7 @@ function fromHash(){const m=/^#([a-z]+)-(\d+)$/.exec(location.hash||"");if(m){co
 /* ---------- рисование: карандаш, неон, маркер, ластик ---------- */
 const COLORS=window.PALETTE||[["#951b3d","Вишня"],["#c8324f","Малина"],["#e98aa0","Роза"],["#d9822b","Корица"],["#c9a227","Горчица"],["#6f9a74","Шалфей"],["#7f9cc8","Небо"],["#2d3b57","Индиго"],["#333333","Графит"]];
 const PT=[["pencil","Карандаш"],["neon","Неон"],["marker","Маркер"]];
+const EM=[["part","Кусочками"],["whole","Целиком"]];
 function rng(s){let a=s>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let x=a;x=Math.imul(x^x>>>15,x|1);x^=x+Math.imul(x^x>>>7,x|61);return((x^x>>>14)>>>0)/4294967296;};}
 function paint(g,s,P,base){
   if(!P.length)return;const c=s.c,lw=base*(s.w||1);
@@ -873,7 +876,16 @@ function inkAccept(e){
     return true;}
   return e.button===0;}
 function inkBegin(e,cv,key,s,reset){INK.pid=e.pointerId;INK.cur={type:e.pointerType,cv,key,s,reset};}
-function inkDrop(){const c=INK.cur;if(!c)return;const a=vs(cur.n).ink[c.key];if(a){const i=a.lastIndexOf(c.s);if(i>=0)a.splice(i,1);}
+/* ластик «целиком»: убирает штрих, которого коснулся */
+function segDist(q,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=L?((q[0]-a[0])*dx+(q[1]-a[1])*dy)/L:0;t=Math.max(0,Math.min(1,t));
+  const x=a[0]+t*dx-q[0],y=a[1]+t*dy-q[1];return Math.sqrt(x*x+y*y);}
+function strokeHit(sp,P,r){for(const q of P){if(sp.length===1){if(segDist(q,sp[0],sp[0])<r)return true;continue;}
+  for(let k=1;k<sp.length;k++)if(segDist(q,sp[k-1],sp[k])<r)return true;}return false;}
+function eraseWhole(key,P,u,cv){const a=vs(cur.n).ink[key];if(!a||!a.length)return;const r=.0065*S.pen.esize+.008;let hit=false;
+  for(let i=a.length-1;i>=0;i--){const s=a[i];if(s.t==="erase")continue;if(strokeHit(s.p,P,r+.0016*(s.w||1))){u.removed.push({s,i});a.splice(i,1);hit=true;}}
+  if(hit)draw(cv,key);}
+function unremove(u){const a=vs(cur.n).ink[u.key]||(vs(cur.n).ink[u.key]=[]);for(let j=u.removed.length-1;j>=0;j--)a.splice(u.removed[j].i,0,u.removed[j].s);u.removed=[];}
+function inkDrop(){const c=INK.cur;if(!c)return;if(c.s.t==="whole")unremove(c.s.u);const a=vs(cur.n).ink[c.key];if(a){const i=a.lastIndexOf(c.s);if(i>=0)a.splice(i,1);}
   c.reset();INK.cur=null;INK.pid=null;draw(c.cv,c.key);}
 /* Стилус в Safari иначе прокручивает страницу */
 function inkGuard(cv){const stop=e=>{for(const t of e.changedTouches){if(t.touchType==="stylus"){e.preventDefault();return;}}};
@@ -883,9 +895,10 @@ function bind(cv,key){
   let s=null;
   const pt=e=>{const r=cv.getBoundingClientRect();return [+((e.clientX-r.left)/r.width).toFixed(4),+((e.clientY-r.top)/r.width).toFixed(4)];};
   inkGuard(cv);cv.addEventListener("pointerdown",e=>{if(!inkAccept(e))return;if(s)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(_){}
+    if(S.pen.eraser&&S.pen.emode==="whole"){s={t:"whole",u:{n:cur.n,key:key,removed:[]}};undoStack.push(s.u);inkBegin(e,cv,key,s,()=>{s=null;});eraseWhole(key,[pt(e)],s.u,cv);return;}
     s=S.pen.eraser?{t:"erase",w:S.pen.esize,p:[pt(e)]}:{c:S.pen.c,t:S.pen.t,w:S.pen.size,sd:Math.floor(Math.random()*1e9),p:[pt(e)]};
     strokes(key).push(s);undoStack.push({n:cur.n,key});inkBegin(e,cv,key,s,()=>{s=null;});draw(cv,key);});
-  cv.addEventListener("pointermove",e=>{if(!s||e.pointerId!==INK.pid)return;(e.getCoalescedEvents?e.getCoalescedEvents():[e]).forEach(p=>s.p.push(pt(p)));draw(cv,key);});
+  cv.addEventListener("pointermove",e=>{if(!s||e.pointerId!==INK.pid)return;const L=e.getCoalescedEvents?e.getCoalescedEvents():[];const P=(L.length?L:[e]).map(pt);if(s.t==="whole"){eraseWhole(key,P,s.u,cv);return;}P.forEach(q=>s.p.push(q));draw(cv,key);});
   const end=e=>{if(s&&e.pointerId===INK.pid){s=null;INK.cur=null;save();}};cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
   if("ResizeObserver" in window){let last="";new ResizeObserver(()=>{const z=cv.clientWidth+"x"+cv.clientHeight;if(z!==last){last=z;draw(cv,key);}}).observe(cv);}
   cv.parentElement.querySelectorAll("img").forEach(im=>{if(!im.complete)im.addEventListener("load",()=>draw(cv,key));});
@@ -896,7 +909,10 @@ function redrawKey(key){const el=document.querySelector(`[data-key="${key}"] can
 function renderTools(){
   const er=S.pen.eraser;
   $("#pencils").innerHTML=COLORS.map(c=>`<button type="button" class="pc" data-color="${c[0]}" style="--sc:${c[0]}" aria-label="${c[1]}" title="${c[1]}" aria-pressed="${!er&&c[0]===S.pen.c}"><i></i></button>`).join("");
-  $("#ptypes").innerHTML=PT.map(p=>`<button type="button" data-pt="${p[0]}" aria-pressed="${!er&&p[0]===S.pen.t}">${p[1]}</button>`).join("");
+  const em=S.pen.emode||"part";
+  $("#ptypes").innerHTML=er?EM.map(p=>`<button type="button" data-em="${p[0]}" aria-pressed="${p[0]===em}" title="${p[0]==="whole"?"Стирает линию целиком, достаточно коснуться":"Стирает только там, где провели"}">${p[1]}</button>`).join("")
+    :PT.map(p=>`<button type="button" data-pt="${p[0]}" aria-pressed="${p[0]===S.pen.t}">${p[1]}</button>`).join("");
+  $("#ptypes").setAttribute("aria-label",er?"Как стирать":"Чем рисовать");$("#ptypes").classList.toggle("ems",er);
   $("#eraser").setAttribute("aria-pressed",er);document.body.classList.toggle("erasing",er);
   document.body.dataset.pt=S.pen.t;
   const v=er?S.pen.esize:S.pen.size;$("#size").value=v;$("#size").setAttribute("aria-label",er?"Размер ластика":"Толщина карандаша");
@@ -905,6 +921,7 @@ function renderTools(){
 }
 $("#cbox").addEventListener("click",e=>{
   const c=e.target.closest("[data-color]");if(c){S.pen.c=c.dataset.color;S.pen.eraser=false;save();renderTools();return;}
+  const m=e.target.closest("button[data-em]");if(m){S.pen.emode=m.dataset.em;save();renderTools();return;}
   const p=e.target.closest("button[data-pt]");if(p){S.pen.t=p.dataset.pt;S.pen.eraser=false;save();renderTools();return;}
   if(e.target.closest("#eraser")){S.pen.eraser=!S.pen.eraser;save();renderTools();return;}
 });
@@ -913,7 +930,7 @@ renderInMode();
 $("#size").addEventListener("input",e=>{const v=+e.target.value;if(S.pen.eraser)S.pen.esize=v;else S.pen.size=v;save();renderTools();});
 $("#drawToggle").addEventListener("click",()=>{const on=!document.body.classList.contains("drawing");document.body.classList.toggle("drawing",on);
   $("#drawToggle").setAttribute("aria-pressed",on);$("#drawToggle").innerHTML=on?"✓<span class=\"lbl\"> рисую на листах</span>":"✎<span class=\"lbl\"> рисовать на листах</span>";});
-$("#undo").addEventListener("click",()=>{while(undoStack.length){const u=undoStack.pop();if(u.n!==cur.n)continue;const a=vs(cur.n).ink[u.key];if(a&&a.length){a.pop();save();redrawKey(u.key);}break;}});
+$("#undo").addEventListener("click",()=>{while(undoStack.length){const u=undoStack.pop();if(u.n!==cur.n)continue;if(u.removed){if(!u.removed.length)continue;unremove(u);save();redrawKey(u.key);break;}const a=vs(cur.n).ink[u.key];if(a&&a.length){a.pop();save();redrawKey(u.key);}break;}});
 $("#clearIntro").addEventListener("click",()=>{vs(cur.n).ink.intro=[];save();redrawKey("intro");});
 
 /* ---------- салют ---------- */
@@ -1130,9 +1147,10 @@ function bindQV(cv){ /* тот же набор штрихов, что у усл�
   cv.dataset.b=1;
   let s=null;const pt=e=>{const r=cv.getBoundingClientRect();return [+((e.clientX-r.left)/r.width).toFixed(4),+((e.clientY-r.top)/r.width).toFixed(4)];};
   inkGuard(cv);cv.addEventListener("pointerdown",e=>{if(!inkAccept(e))return;if(s)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(_){}
+    if(S.pen.eraser&&S.pen.emode==="whole"){s={t:"whole",u:{n:cur.n,key:"intro",removed:[]}};undoStack.push(s.u);inkBegin(e,cv,"intro",s,()=>{s=null;});eraseWhole("intro",[pt(e)],s.u,cv);return;}
     s=S.pen.eraser?{t:"erase",w:S.pen.esize,p:[pt(e)]}:{c:S.pen.c,t:S.pen.t,w:S.pen.size,sd:Math.floor(Math.random()*1e9),p:[pt(e)]};
     strokes("intro").push(s);undoStack.push({n:cur.n,key:"intro"});inkBegin(e,cv,"intro",s,()=>{s=null;});draw(cv,"intro");});
-  cv.addEventListener("pointermove",e=>{if(!s||e.pointerId!==INK.pid)return;(e.getCoalescedEvents?e.getCoalescedEvents():[e]).forEach(p=>s.p.push(pt(p)));draw(cv,"intro");});
+  cv.addEventListener("pointermove",e=>{if(!s||e.pointerId!==INK.pid)return;const L=e.getCoalescedEvents?e.getCoalescedEvents():[];const P=(L.length?L:[e]).map(pt);if(s.t==="whole"){eraseWhole("intro",P,s.u,cv);return;}P.forEach(q=>s.p.push(q));draw(cv,"intro");});
   const end=e=>{if(s&&e.pointerId===INK.pid){s=null;INK.cur=null;save();}};cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
   cv.parentElement.querySelectorAll("img").forEach(im=>{if(!im.complete)im.addEventListener("load",()=>draw(cv,"intro"));});
 }
