@@ -186,7 +186,7 @@ details.an p{margin:4px 0 0}
 .tb,.pal,.pad.full .tb,.pad.full .pal{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;gap:5px;margin:0}
 .tb button,.ur{width:40px;height:40px}.sw{width:40px;height:40px;padding:4px}.pal .sp{display:none}
 .pad.full{margin:0;grid-template-rows:auto minmax(0,1fr)}.pad.full .cv{height:100%}
-@media(max-height:380px){.pad.full .fh p{max-height:1.4em}.pad.full .tb button,.pad.full .ur,.pad.full .sw{height:34px}}
+@media(max-height:460px){.pad.full .fh p{max-height:1.4em}.pad.full .tb button,.pad.full .ur,.pad.full .sw{height:31px}.pad.full .sw{width:31px}}
 .card,.orig{background:transparent}
 #ink{position:absolute;left:0;top:0;width:100%;height:0;z-index:5;pointer-events:none}
 #ink>div{position:absolute;left:0;width:100%;overflow:hidden}#ink canvas{display:block;width:100%;height:100%}
@@ -195,11 +195,11 @@ details.an p{margin:4px 0 0}
 #penon,#penpdf{min-height:50px;padding:0 18px;font-size:21px;background:var(--bg);color:var(--acc);border:2px solid var(--acc);border-radius:var(--w1)}
 #penon[aria-pressed=true]{background:var(--acc);color:var(--bg)}
 #penpdf{color:var(--ink);border-color:var(--ink)}.pb{display:flex;gap:8px}
-#side{position:fixed;left:max(6px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);z-index:40;--b:clamp(34px,calc((100dvh - 60px)/14 - 4px),42px)}
+#side{position:fixed;left:max(6px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);z-index:40;--b:clamp(30px,calc((100dvh - 60px)/15 - 4px),42px)}
 #pentools{display:flex;flex-direction:column;gap:4px;background:var(--bg);border:1.5px solid var(--ink);border-radius:12px 8px 13px 7px;padding:4px}
 #pentools .tb,#pentools .pal{gap:4px}#pentools button,#pentools .sw{width:var(--b);height:var(--b)}
 #pentools .sw{padding:3px}
-@media(max-height:560px){#pentools{flex-direction:row}#side{--b:clamp(30px,calc((100dvh - 24px)/7 - 4px),42px)}}
+@media(max-height:560px){#pentools{flex-direction:row}#side{--b:clamp(26px,calc((100dvh - 24px)/8 - 4px),42px)}}
 @media(max-width:1000px){body{padding-left:55px}.wrap{padding-inline:8px 10px}}
 @media(max-width:1130px) and (max-height:560px){body{padding-left:98px}}
 .pad{grid-template-columns:minmax(0,1fr)!important}.pad:not(.full) .tools{display:none!important}
@@ -246,6 +246,7 @@ const ic={
  txt:'<path d="M5 20L12 4l7 16M8 14h8"/>',
  er:'<path d="M8 20h12M4.5 15.5l8-8a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L11 19H8z M9 11l5 5"/>',
  mv:'<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>',
+ ln:'<path d="M6 18 18 6"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/>',
  mag:'<path d="M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4z M6 8h4M14 8h4"/>',
  un:'<path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>',
  re:'<path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/>',
@@ -269,7 +270,7 @@ const kb=t=>!t.m&&/^[\d,\s]+$/.test(first(t))?'decimal':'text';
 const norm=v=>String(v).toLowerCase().replace(/\s+/g,'').replace(/[−–—]/g,'-').replace(/\./g,',');
 const padHtml=(nn,txt)=>`<div class="pad">
 <div class="fh"><p><b>${nn}.</b> ${esc(txt)}</p><button type="button" class="close" data-close>Готово</button></div>
-<div class="tools"><div class="tb"><button type="button" data-t="pen" aria-label="Карандаш">${svg(ic.pen)}</button><button type="button" data-t="ch" aria-label="Мел">${svg(ic.ch)}</button><button type="button" data-t="txt" aria-label="Текст">${svg(ic.txt)}</button><button type="button" data-t="er" aria-label="Ластик">${svg(ic.er)}</button><button type="button" data-t="mv" aria-label="Перемещение и прокрутка">${svg(ic.mv)}</button><button type="button" data-mag aria-label="Прямые линии по клеткам">${svg(ic.mag)}</button><button type="button" data-w aria-label="Толщина"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor"/></svg></button></div>
+<div class="tools"><div class="tb"><button type="button" data-t="pen" aria-label="Карандаш">${svg(ic.pen)}</button><button type="button" data-t="ch" aria-label="Мел">${svg(ic.ch)}</button><button type="button" data-line aria-label="Линия" title="Линия. С клавиатурой: зажмите Shift и ведите">${svg(ic.ln)}</button><button type="button" data-t="txt" aria-label="Текст">${svg(ic.txt)}</button><button type="button" data-t="er" aria-label="Ластик">${svg(ic.er)}</button><button type="button" data-t="mv" aria-label="Перемещение и прокрутка">${svg(ic.mv)}</button><button type="button" data-mag aria-label="Прямые линии по клеткам">${svg(ic.mag)}</button><button type="button" data-w aria-label="Толщина"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor"/></svg></button></div>
 <div class="pal">${SW.map(([k,n])=>`<button type="button" class="sw" data-c="${k}" aria-label="${n}"><i></i></button>`).join('')}<label class="sw rb" aria-label="Свой цвет"><i style="background:conic-gradient(#f43f5e,#f59e0b,#84cc16,#06b6d4,#6366f1,#d946ef,#f43f5e)"></i><input type="color" value="#9333ea"></label><span class="sp"></span><button type="button" class="ur" data-u aria-label="Отменить">${svg(ic.un)}</button><button type="button" class="ur" data-r aria-label="Повторить">${svg(ic.re)}</button></div></div>
 <div class="cv"><canvas></canvas><div class="zb"><output></output><button type="button" data-z="-1" aria-label="Уменьшить">${svg(ic.zo)}</button><button type="button" data-z="1" aria-label="Увеличить">${svg(ic.zi)}</button><button type="button" data-bg aria-label="Школьная доска" aria-pressed="false">${svg(ic.bd)}</button><button type="button" data-full aria-label="На весь экран">${svg(ic.fs)}</button></div></div>
 </div>`;
@@ -301,7 +302,10 @@ const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const read=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 
 // инструмент, цвет и толщина общие для черновиков, чертежей и всей страницы
-const ST={tool:'ch',mag:false,w:0,c:'b',lastDraw:'ch'},hist=[],rhist=[];let uiq=0,exporting=false;
+// прямая от начала к пальцу; почти ровная линия сама встаёт по горизонтали, вертикали или под 45°
+const straight=(a,b)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]),t=Math.atan2(b[1]-a[1],b[0]-a[0]),q=Math.round(t/(Math.PI/4))*Math.PI/4;return Math.abs(t-q)<.06?[a[0]+d*Math.cos(q),a[1]+d*Math.sin(q)]:b};
+const toggleLine=()=>{ST.line=!ST.line;if(ST.line)ST.mag=false;if(ST.tool!=='pen'&&ST.tool!=='ch')ST.tool=ST.lastDraw||'ch'};
+const ST={tool:'ch',line:false,mag:false,w:0,c:'b',lastDraw:'ch'},hist=[],rhist=[];let uiq=0,exporting=false;
 const uiAll=()=>{if(!uiq)uiq=requestAnimationFrame(()=>{uiq=0;boards.forEach(b=>{if(!b.host)b.ui()});penUi()})};
 class Board{
  constructor(el,im){this.el=el;this.im=im||null;this.H=im?Math.round(W*im.naturalHeight/im.naturalWidth):H0;this.vis=false;this.id=el.dataset.id;this.pad=el.querySelector('.pad');this.box=el.querySelector('.cv');this.cv=el.querySelector('.cv canvas');this.x=this.cv.getContext('2d');
@@ -310,7 +314,7 @@ class Board{
  undo(){const q=this.ord.pop();if(!q)return;this.rord.push(q);q.r.push(JSON.stringify(q.items));q.items=JSON.parse(q.u.pop());q.save();q.redraw();const i=hist.lastIndexOf(this);if(i>=0)hist.splice(i,1);rhist.push(this);uiAll()}
  redo(){const q=this.rord.pop();if(!q)return;this.ord.push(q);q.u.push(JSON.stringify(q.items));q.items=JSON.parse(q.r.pop());q.save();q.redraw();const i=rhist.lastIndexOf(this);if(i>=0)rhist.splice(i,1);hist.push(this);uiAll()}
  save(){store(CFG.key+':'+this.id,this.items)}
- ui(){if(this.host){this.host.ui();return}const e=this.el;e.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===this.tool));e.querySelector('[data-mag]').setAttribute('aria-pressed',this.mag);
+ ui(){if(this.host){this.host.ui();return}const e=this.el;e.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===this.tool));e.querySelector('[data-mag]').setAttribute('aria-pressed',this.mag);e.querySelector('[data-line]').setAttribute('aria-pressed',ST.line);
   e.querySelector('[data-w] circle').setAttribute('r',[3,5,7.5][this.w]);
   e.querySelectorAll('.sw[data-c]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.c===this.c);b.querySelector('i').style.background=col(b.dataset.c,!this.im&&isDark())});
   e.querySelector('.rb').setAttribute('aria-pressed',this.c[0]==='#');
@@ -361,7 +365,7 @@ class Board{
    this.ptrs.set(ev.pointerId,this.rel(ev));
    if(this.pinch&&this.ptrs.size>=2){const [a,b]=[...this.ptrs.values()],c=[(a[0]+b[0])/2,(a[1]+b[1])/2];this.z=Math.max(1,Math.min(5,this.pinch.z*Math.hypot(a[0]-b[0],a[1]-b[1])/this.pinch.d));const s=this.k*this.z;this.tx=c[0]-this.ox-this.pinch.L[0]*s;this.ty=c[1]-this.oy-this.pinch.L[1]*s;this.clamp();this.ui();this.redraw();return}
    const A=this.act;if(!A)return;const p=this.pt(ev);
-   if(A.s){const P=A.s.p;if(this.mag)P[1]=this.sn(p);else{const l=P[P.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>1.5/(this.k*this.z))P.push(p)}}
+   if(A.s){const P=A.s.p;if(this.mag)P[1]=this.sn(p);else if(ST.line||ev.shiftKey){P.length=1;P[1]=straight(P[0],p)}else{const l=P[P.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>1.5/(this.k*this.z))P.push(p)}}
    else if(A.er)this.erase(p);
    else if(A.pan){const q=this.rel(ev);this.tx=A.t[0]+q[0]-A.pan[0];this.ty=A.t[1]+q[1]-A.pan[1];this.clamp();this.dirty=true}
    else{const dx=p[0]-A.last[0],dy=p[1]-A.last[1];A.last=p;const it=A.it;if(it.t==='x'){it.x+=dx;it.y+=dy}else it.p=it.p.map(q=>[q[0]+dx,q[1]+dy])}
@@ -371,7 +375,7 @@ class Board{
   cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
  }
  bind(){const e=this.el;
-  e.querySelector('.tb').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.t)this.tool=b.dataset.t;else if(b.hasAttribute('data-mag')){this.mag=!this.mag;if(this.tool!=='ch')this.tool='pen'}else if(b.hasAttribute('data-w'))this.w=(this.w+1)%3;this.ui()});
+  e.querySelector('.tb').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.t)this.tool=b.dataset.t;else if(b.hasAttribute('data-line'))toggleLine();else if(b.hasAttribute('data-mag')){this.mag=!this.mag;if(this.mag)ST.line=false;if(this.tool!=='ch')this.tool='pen'}else if(b.hasAttribute('data-w'))this.w=(this.w+1)%3;this.ui()});
   e.querySelector('.pal').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
    if(b.dataset.c){this.c=b.dataset.c;if(this.tool==='er'||this.tool==='mv'||this.tool==='txt')this.tool=this.lastDraw||'ch'}
    else if(b.hasAttribute('data-u')&&this.ord.length)this.undo()
@@ -497,7 +501,10 @@ const pen=$('side'),FREE='#pen,#side,.cv,.pw,.tools,.zb,.pad.full,#ink input',TA
 function commit(){if(!A)return;const g=++inkHost.gid;for(const [z,b] of A.before)if(JSON.stringify(z.items)!==b){z.push(b);inkHost.gs.push(g);inkHost.rgs=[];z.save()}A=null;uiAll()}
 function drop(){if(!A)return;for(const [z,b] of A.before){z.items=JSON.parse(b);z.redraw()}A=null}
 const touch_=z=>{if(!A.before.has(z))A.before.set(z,JSON.stringify(z.items))};
-function start(z,p){touch_(z);const it={t:'s',c:ST.c,w:WID[ST.tool][ST.w]*(z.scr||1)/z.k,p:[p]};if(ST.tool==='ch'){it.b='c';it.sd=Math.floor(Math.random()*1e9)}z.items.push(it);A.z=z;A.it=it;z.req()}
+function start(z,p){touch_(z);const it={t:'s',c:ST.c,w:WID[ST.tool][ST.w]*(z.scr||1)/z.k,p:[p]};if(ST.tool==='ch'){it.b='c';it.sd=Math.floor(Math.random()*1e9)}z.items.push(it);A.z=z;A.it=it;A.cp=new Map();z.req()}
+// длинная прямая видна во всех задачах, через которые проходит
+function spread(){const o=A.z,[a,b]=A.it.p,y1=o.top+Math.min(a[1],b[1])*o.k-8,y2=o.top+Math.max(a[1],b[1])*o.k+8;
+ for(const z of inks.values()){if(z===o)continue;let it=A.cp.get(z);if(z.top<y2&&z.top+z.h>y1){touch_(z);open_(z);if(!it){it={...A.it};z.items.push(it);A.cp.set(z,it)}const dy=(o.top-z.top)/z.k;it.p=[[a[0],a[1]+dy],[b[0],b[1]+dy]];z.req()}else if(it){z.items.splice(z.items.indexOf(it),1);A.cp.delete(z);z.req()}}}
 document.addEventListener('pointerdown',e=>{if(!on||e.button>0||e.target.closest(FREE))return;pts.set(e.pointerId,e.clientY);
  if(pts.size===2){drop();two=true;ly=e.clientY;for(const v of pts)if(v[0]!==e.pointerId){A=null;two=v[0];ly=v[1]}return}if(pts.size>2)return;
  const z=open_(zoneAt(e.clientY+scrollY)),p=loc(z,e);A={before:new Map(),x:e.clientX,y:e.clientY,id:e.pointerId,far:false,tap:e.target.closest(TAP)};
@@ -511,14 +518,14 @@ document.addEventListener('pointermove',e=>{if(!on||!pts.has(e.pointerId))return
  for(const v of e.getCoalescedEvents?.()?.length?e.getCoalescedEvents():[e]){const z=open_(zoneAt(v.clientY+scrollY)),p=loc(z,v);
   if(A.er){touch_(z);z.erase(p);z.req()}
   else if(A.mv){const q=loc(A.z,v),dx=q[0]-A.last[0],dy=q[1]-A.last[1];A.last=q;if(A.mv.t==='x'){A.mv.x+=dx;A.mv.y+=dy}else A.mv.p=A.mv.p.map(c=>[c[0]+dx,c[1]+dy]);A.z.req()}
-  else if(A.it){const q=loc(A.z,v),P=A.it.p;if(ST.mag){P[1]=q;A.z.req();continue}const l=P[P.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])*A.z.k<1.5)continue;P.push(q);A.z.req();if(z!==A.z){const o=A.z,f=[l[0],l[1]+(o.top-z.top)/z.k];start(z,f);A.it.p.push(p)}}}},true);
+  else if(A.it){const q=loc(A.z,v),P=A.it.p;if(ST.mag||ST.line||e.shiftKey){P.length=1;P[1]=straight(P[0],q);A.z.req();spread();continue}const l=P[P.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])*A.z.k<1.5)continue;P.push(q);A.z.req();if(z!==A.z){const o=A.z,f=[l[0],l[1]+(o.top-z.top)/z.k];start(z,f);A.it.p.push(p)}}}},true);
 const up=e=>{if(!pts.delete(e.pointerId))return;if(two!==false){if(!pts.size)two=false;return}if(!A)return;if(A.tap&&!A.far){drop();return}if(A.tap)noClick=performance.now();commit()};
 document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',e=>{if(pts.delete(e.pointerId)){if(two!==false){if(!pts.size)two=false}else drop()}},true);
 document.addEventListener('click',e=>{if(noClick&&performance.now()-noClick<350){e.preventDefault();e.stopPropagation()}noClick=0},true);
 document.addEventListener('dragstart',e=>{if(on)e.preventDefault()});
-function penUi(){pen.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===ST.tool));pen.querySelectorAll('.sw[data-c]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.c===ST.c);b.querySelector('i').style.background=col(b.dataset.c,isDark())});pen.querySelector('.rb').setAttribute('aria-pressed',ST.c[0]==='#');pen.querySelector('[data-w] circle').setAttribute('r',[3,5,7.5][ST.w]);pen.querySelector('[data-mag]').setAttribute('aria-pressed',ST.mag);pen.querySelector('[data-u]').disabled=!hist.length;pen.querySelector('[data-r]').disabled=!rhist.length}
-{const bt=(a,l,i)=>`<button type="button" ${a} aria-label="${l}">${svg(i)}</button>`;$('pentools').innerHTML=`<div class="tb">${bt('data-t="pen"','Карандаш',ic.pen)}${bt('data-t="ch"','Мел',ic.ch)}${bt('data-t="txt"','Текст',ic.txt)}${bt('data-t="er"','Ластик',ic.er)}${bt('data-t="mv"','Перемещение и прокрутка',ic.mv)}${bt('data-mag','Прямые линии',ic.mag)}<button type="button" data-w aria-label="Толщина"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor"/></svg></button></div><div class="pal">${SW.map(([k,n])=>`<button type="button" class="sw" data-c="${k}" aria-label="${n}"><i></i></button>`).join('')}<label class="sw rb" aria-label="Свой цвет"><i style="background:conic-gradient(#f43f5e,#f59e0b,#84cc16,#06b6d4,#6366f1,#d946ef,#f43f5e)"></i><input type="color" value="#9333ea"></label><button type="button" class="ur" data-u aria-label="Отменить">${svg(ic.un)}</button><button type="button" class="ur" data-r aria-label="Повторить">${svg(ic.re)}</button></div>`}
-$('pentools').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.t)ST.tool=b.dataset.t;else if(b.dataset.c){ST.c=b.dataset.c;if(['er','mv'].includes(ST.tool))ST.tool='ch'}else if(b.hasAttribute('data-mag')){ST.mag=!ST.mag;if(ST.tool!=='ch')ST.tool='pen'}else if(b.hasAttribute('data-w'))ST.w=(ST.w+1)%3;else if(b.hasAttribute('data-u'))hist.at(-1)?.undo();else if(b.hasAttribute('data-r'))rhist.at(-1)?.redo();uiAll()});
+function penUi(){pen.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===ST.tool));pen.querySelectorAll('.sw[data-c]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.c===ST.c);b.querySelector('i').style.background=col(b.dataset.c,isDark())});pen.querySelector('.rb').setAttribute('aria-pressed',ST.c[0]==='#');pen.querySelector('[data-w] circle').setAttribute('r',[3,5,7.5][ST.w]);pen.querySelector('[data-mag]').setAttribute('aria-pressed',ST.mag);pen.querySelector('[data-line]').setAttribute('aria-pressed',ST.line);pen.querySelector('[data-u]').disabled=!hist.length;pen.querySelector('[data-r]').disabled=!rhist.length}
+{const bt=(a,l,i)=>`<button type="button" ${a} aria-label="${l}">${svg(i)}</button>`;$('pentools').innerHTML=`<div class="tb">${bt('data-t="pen"','Карандаш',ic.pen)}${bt('data-t="ch"','Мел',ic.ch)}<button type="button" data-line aria-label="Линия" title="Линия. С клавиатурой: зажмите Shift и ведите">${svg(ic.ln)}</button>${bt('data-t="txt"','Текст',ic.txt)}${bt('data-t="er"','Ластик',ic.er)}${bt('data-t="mv"','Перемещение и прокрутка',ic.mv)}${bt('data-mag','Прямые линии',ic.mag)}<button type="button" data-w aria-label="Толщина"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor"/></svg></button></div><div class="pal">${SW.map(([k,n])=>`<button type="button" class="sw" data-c="${k}" aria-label="${n}"><i></i></button>`).join('')}<label class="sw rb" aria-label="Свой цвет"><i style="background:conic-gradient(#f43f5e,#f59e0b,#84cc16,#06b6d4,#6366f1,#d946ef,#f43f5e)"></i><input type="color" value="#9333ea"></label><button type="button" class="ur" data-u aria-label="Отменить">${svg(ic.un)}</button><button type="button" class="ur" data-r aria-label="Повторить">${svg(ic.re)}</button></div>`}
+$('pentools').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.t)ST.tool=b.dataset.t;else if(b.dataset.c){ST.c=b.dataset.c;if(['er','mv'].includes(ST.tool))ST.tool='ch'}else if(b.hasAttribute('data-line'))toggleLine();else if(b.hasAttribute('data-mag')){ST.mag=!ST.mag;if(ST.mag)ST.line=false;if(ST.tool!=='ch')ST.tool='pen'}else if(b.hasAttribute('data-w'))ST.w=(ST.w+1)%3;else if(b.hasAttribute('data-u'))hist.at(-1)?.undo();else if(b.hasAttribute('data-r'))rhist.at(-1)?.redo();uiAll()});
 pen.querySelector('.rb input').addEventListener('input',ev=>{ST.c=ev.target.value;if(['er','mv'].includes(ST.tool))ST.tool='ch';uiAll()});
 $('penpdf').addEventListener('click',()=>{if(on)$('penon').click();scrollTo({top:Math.max(0,pbtn.getBoundingClientRect().top+scrollY-90)});if(pmenu.hidden)pbtn.click()});
 let tipT;$('penon').addEventListener('click',()=>{on=!on;if(A)drop();pts.clear();two=false;document.documentElement.classList.toggle('inkon',on);$('penon').setAttribute('aria-pressed',on);$('penon').textContent=on?'Готово':'Писать везде';const t=$('pentip');t.hidden=!on;clearTimeout(tipT);tipT=setTimeout(()=>{t.hidden=true},5000);penUi()});
