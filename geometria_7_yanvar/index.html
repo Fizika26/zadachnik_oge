@@ -107,13 +107,7 @@ header h1{font:400 clamp(40px,11vw,62px)/1 "Neucha","Comic Sans MS",cursive;marg
 </style>
 <div class="wrap">
 <nav class="nav" aria-label="Работы"><a href="#work-1">2026</a><a href="#work-2">2025</a><a href="#work-3">2024</a><a href="#work-4">2023</a><a href="#work-5">2022</a></nav>
-<section class="orig" id="orig"><h2>Писать на оригинале</h2>
-<p>Скачайте работу по ссылке из списка и откройте файл здесь. Появятся её страницы, на которых можно писать и рисовать. Файл остаётся только в вашем браузере.</p>
-<div class="act"><label class="go">Открыть PDF или фото<input type="file" id="file" accept=".pdf,application/pdf,image/*"></label>
-<button type="button" class="go alt" id="osave" hidden>Скачать с записями</button><button type="button" class="go alt" id="osaved" hidden>Скачать на тёмном фоне</button><button type="button" class="go alt" id="oclose" hidden>Убрать файл</button></div>
-<p id="omsg" role="status"></p>
-<details><summary>Оригиналы январских работ</summary><ul><li><b>2026, геометрия</b><span><a href="https://drive.google.com/file/d/1_NRUzDGdG8926L-sN3-KW6ZUBH1aoA8P/view" target="_blank" rel="noopener">вариант 1</a><a href="https://drive.google.com/file/d/1tPnUKLvuvdDGHQ8EzH4FxyGuW6DqQuB-/view" target="_blank" rel="noopener">вариант 2</a><a href="https://drive.google.com/file/d/1nLIEFBvPGMfNeWooh105qSDCdTKhOPaB/view" target="_blank" rel="noopener">вариант 3</a><a href="https://drive.google.com/file/d/1vJj4TV-xNeFYDGGRA0Bj7FsfrGoj1wcL/view" target="_blank" rel="noopener">вариант 4</a><a href="https://drive.google.com/file/d/1J-qRWUawdNfOwPlBQ2WUzqqa-HWPCbeo/view" target="_blank" rel="noopener">ответы</a></span></li><li><b>2025, геометрия</b><span><a href="https://drive.google.com/file/d/1wrP4_RJwCfC_KtXrk4TC1lqnTY_FxTXz/view" target="_blank" rel="noopener">условия</a><a href="https://drive.google.com/file/d/10frZ5_Hy0DIbMhSjmOCKJazfz8A1B1Ki/view" target="_blank" rel="noopener">критерии</a></span></li><li><b>2024, геометрия</b><span><a href="https://drive.google.com/file/d/1skI3_UkQk9IlbF-miIY1tbyg2fwzJ4YC/view" target="_blank" rel="noopener">условия</a><a href="https://drive.google.com/file/d/1Q2UtaPXhYwryO7we7-NsJtjAZBHuys5F/view" target="_blank" rel="noopener">критерии</a></span></li><li><b>2023, геометрия</b><span><a href="https://drive.google.com/file/d/1zkZhZp-jpSr4F1OOETOlZTlMx8mJIx6l/view" target="_blank" rel="noopener">условия</a><a href="https://drive.google.com/file/d/1e0KBJWpJzlcirG924uGpik1oY9qG3qD9/view" target="_blank" rel="noopener">решения</a></span></li><li><b>2022, геометрия</b><span><a href="https://drive.google.com/file/d/19gNfOMekoeYilZEmdRBmJesjGemlLLLi/view" target="_blank" rel="noopener">условия</a><a href="https://drive.google.com/file/d/1U6uUPaulsTAQw_7N-0a2r227wm3iU3Xa/view" target="_blank" rel="noopener">решения</a><a href="https://drive.google.com/file/d/1B2rQWilLmK9HQ6RmWuIaH-kz0jc3l9Qq/view" target="_blank" rel="noopener">критерии</a></span></li></ul></details></section>
-<div id="sheets"></div>
+
 </div>
 <main class="wrap" id="list"></main>
 
@@ -422,7 +416,7 @@ wipe.addEventListener('click',()=>{
  document.querySelectorAll('.op').forEach(o=>o.classList.remove('ok','no'));document.querySelectorAll('.fa').forEach(f=>{f.classList.remove('ok','no');f.querySelector('input').value='';f.querySelector('.fr').textContent=''});document.querySelectorAll('details.an').forEach(d=>d.open=false);
  msg('Все черновики стёрты. Отдельный рисунок можно вернуть кнопкой «Отменить» под ним.')});
 
-let dl=null;(async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){}if(!window.claude)dl={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}};if(dl&&boards.some(b=>b.im))document.getElementById('osave').hidden=document.getElementById('osaved').hidden=false})();
+let dl=null;(async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){}if(!window.claude)dl={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}};})();
 const loadJs=()=>window.jspdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
 const img=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
 const svgImg=v=>img('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(v));
@@ -542,31 +536,6 @@ Board.prototype.isInk=false;layout();new ResizeObserver(relay).observe(document.
    if(f.star){for(let k=0;k<3;k++){const a=f.p*.3+k*1.047,cx=Math.cos(a)*f.r,cy=Math.sin(a)*f.r;x.moveTo(X-cx,f.y-cy);x.lineTo(X+cx,f.y+cy)}x.stroke()}else{x.arc(X,f.y,f.r*.75,0,6.3);x.fill()}}x.globalAlpha=1};
  const tick=t=>{requestAnimationFrame(tick);if(still.matches||document.body.classList.contains('lock')||t-last<33)return;const dt=Math.min(.1,(t-last)/1000);last=t;paint(dt)};
  fit();addEventListener('resize',fit);requestAnimationFrame(tick)}
-
-// ---- свой файл: страницы, на которых можно писать
-const om=t=>{$('omsg').textContent=t};let sheetName='',job=0;
-const addJs=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=no;document.head.append(e)});
-const loadPdf=async()=>{const b='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';if(!window.pdfjsLib)await addJs(b+'pdf.min.js');if(!window.pdfjsWorker)await addJs(b+'pdf.worker.min.js');return window.pdfjsLib};
-const idb=(mode,f)=>new Promise(ok=>{try{const q=indexedDB.open(CFG.key,1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onerror=()=>ok(null);q.onsuccess=()=>{try{const t=q.result.transaction('f',mode),r=f(t.objectStore('f'));t.oncomplete=()=>{ok(r.result);q.result.close()};t.onerror=t.onabort=()=>ok(null)}catch(e){ok(null)}}}catch(e){ok(null)}});
-function closeSheets(){for(let i=boards.length-1;i>=0;i--)if(boards[i].im){io.unobserve(boards[i].box);ro.unobserve(boards[i].box);boards.splice(i,1)}$('sheets').textContent='';$('osave').hidden=$('osaved').hidden=$('oclose').hidden=true;layout();sheetName=''}
-function addSheet(im,n){const el=document.createElement('article');el.className='card sheet';el.dataset.id='file:'+sheetName+':'+n;el.innerHTML='<p class="st"></p>'+padHtml(n,'');el.querySelector('.st').textContent='Страница '+n;el.querySelector('.fh p').textContent='Страница '+n;$('sheets').append(el);const b=new Board(el,im);boards.push(b);watch(b)}
-async function openFile(f){const me=++job;closeSheets();sheetName=f.name||'файл';om('Открываю файл…');
- try{if(/pdf$/i.test(f.type)||/\.pdf$/i.test(sheetName)){const lib=await loadPdf(),doc=await lib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;
-   for(let n=1;n<=doc.numPages;n++){if(me!==job)return;om(`Открываю страницу ${n} из ${doc.numPages}…`);const p=await doc.getPage(n),v=p.getViewport({scale:1}),vp=p.getViewport({scale:1500/v.width}),c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);await p.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
-    const bl=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.88));c.width=c.height=1;const im=await img(URL.createObjectURL(bl));if(me!==job)return;addSheet(im,n)}
-   doc.destroy()}
-  else{const im=await img(URL.createObjectURL(f));if(me!==job)return;addSheet(im,1)}
-  $('oclose').hidden=false;$('osave').hidden=$('osaved').hidden=!dl;om('Открыт файл: '+sheetName);return true}
- catch(e){if(me===job){closeSheets();om('Не получилось открыть этот файл. Нужен PDF без пароля или картинка (JPG, PNG).')}return false}}
-$('file').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(f&&await openFile(f))idb('readwrite',s=>s.put({name:f.name,file:f},'last'))});
-$('oclose').addEventListener('click',()=>{job++;closeSheets();om('');idb('readwrite',s=>s.delete('last'))});
-for(const [bid,dk] of [['osave',false],['osaved',true]])$(bid).addEventListener('click',async()=>{const b=$(bid);b.disabled=true;om('Готовлю PDF…');
- try{await loadJs();let doc=null;for(const s of boards.filter(q=>q.im)){const c=document.createElement('canvas');c.width=1500;c.height=Math.round(s.H*1.5);const x=c.getContext('2d');x.scale(1.5,1.5);paper(x,surf(false,true),s.H,s.im);if(dk)flip(c,true);for(const it of s.items)drawItem(x,it,dk);
-   const z=[595,595*s.H/W],o=z[1]>=z[0]?'p':'l';if(doc)doc.addPage(z,o);else doc=new jspdf.jsPDF({unit:'pt',format:z,orientation:o});doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,z[0],z[1]);c.width=c.height=1}
-  await dl.save({filename:sheetName.replace(/\.[^.]+$/,'')+(dk?' с записями, тёмный.pdf':' с записями.pdf'),data:doc.output('blob')});om('PDF сохранён.')}
- catch(e){om(e&&e.code==='declined'?'Сохранение отменено.':'Не получилось сделать PDF. Попробуйте ещё раз.')}
- finally{b.disabled=false}});
-idb('readonly',s=>s.get('last')).then(v=>{if(v&&v.file&&!job)openFile(v.file)});
 }
 </script>
 </body>
